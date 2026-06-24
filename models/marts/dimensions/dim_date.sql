@@ -15,6 +15,7 @@ select
     quarter(date_day) as quarter,
     month(date_day) as month,
     monthname(date_day) as month_name,
+    strftime(date_day, '%Y-%m') as year_month,
     week(date_day) as week,
     day(date_day) as day_of_month,
     dayname(date_day) as day_name

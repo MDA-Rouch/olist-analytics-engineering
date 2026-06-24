@@ -9,6 +9,10 @@ models:
           - unique
           - not_null
 
+      - name: customer_unique_id
+        tests:
+          - not_null
+
   - name: dim_product
     columns:
       - name: product_id
@@ -38,6 +42,10 @@ models:
           - not_null
 
       - name: customer_id
+        tests:
+          - not_null
+
+      - name: customer_unique_id
         tests:
           - not_null
 

@@ -16,6 +16,7 @@ select
 
     c.customer_city,
     c.customer_state,
+    c.customer_unique_id,
 
     s.seller_city,
     s.seller_state
