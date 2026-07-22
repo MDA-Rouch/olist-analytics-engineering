@@ -3,17 +3,26 @@ version: 2
 models:
 
   - name: dim_customer
+    description: >
+      Customer dimension containing customer identifiers and geographic attributes.
     columns:
       - name: customer_id
+        description: >
+          Order-specific customer identifier. A single actual customer may have
+          multiple customer_id values across different orders.
         tests:
           - unique
           - not_null
 
       - name: customer_unique_id
+        description: >
+          Stable identifier representing the actual customer across multiple orders.
         tests:
           - not_null
 
   - name: dim_product
+    description: >
+      Product dimension containing product information and translated product categories.
     columns:
       - name: product_id
         tests:
@@ -21,37 +30,126 @@ models:
           - not_null
 
   - name: dim_seller
+    description: >
+      Seller dimension containing seller identifiers and geographic information.
     columns:
       - name: seller_id
         tests:
           - unique
           - not_null
 
-  - name: fct_order_items
-    columns:
-      - name: order_id
-        tests:
-          - not_null
-
-      - name: product_id
-        tests:
-          - not_null
-
-      - name: seller_id
-        tests:
-          - not_null
-
-      - name: customer_id
-        tests:
-          - not_null
-
-      - name: customer_unique_id
-        tests:
-          - not_null
-
   - name: dim_date
+    description: >
+      Calendar dimension used for time-based analysis.
     columns:
       - name: date_day
         tests:
           - unique
           - not_null
+
+  - name: fct_order_items
+    description: >
+      Order item fact table used for sales analysis at the product level.
+    
+    columns:
+      - name: order_id
+        description: Unique identifier of the order.
+        tests:
+          - not_null
+
+      - name: order_item_id
+        description: >
+          Sequential identifier of an item within an order.
+          Together with order_id, it uniquely identifies an order item.
+        tests:
+          - not_null
+
+      - name: product_id
+        description: Unique identifier of the product.
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: product_id
+
+      - name: seller_id
+        description: Unique identifier of the seller.
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_seller')
+                field: seller_id
+
+      - name: customer_id
+        description: >
+          Order-specific customer identifier used to link orders to the customer dimension.
+          The same customer may have multiple customer_id values across different orders.
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_id    
+
+      - name: customer_unique_id
+        description: >
+          Stable identifier representing the actual customer across multiple orders.
+          Use this field when counting unique customers or performing customer-level analyses.
+        tests:
+          - not_null
+
+      - name: total_item_value
+        description: Product price including freight cost.
+
+      - name: product_category_name
+        description: Product category translated into English.
+
+      - name: customer_state
+        description: State where the customer is located.
+
+      - name: seller_state
+        description: State where the seller is located.
+
+  - name: fct_orders
+    description: >
+      Order-level fact table containing commercial and logistics metrics.
+    columns:
+      - name: order_id
+        description: Unique identifier of the order.
+        tests:
+          - unique
+          - not_null
+
+      - name: customer_id
+        description: >
+          Order-specific customer identifier used to link orders to the customer dimension.
+          The same customer may have multiple customer_id values across different orders.
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_id  
+
+      - name: customer_unique_id
+        description: >
+          Stable identifier representing the actual customer across multiple orders.
+          Use this field when counting unique customers or performing customer-level analyses.
+        tests:
+          - not_null
+
+      - name: order_value
+        description: Total order value including freight.
+
+      - name: delivery_time_days
+        description: Number of days between purchase and customer delivery.
+
+      - name: delivery_delay_days
+        description: >
+          Number of days between estimated and actual delivery. 
+          Positive values indicate late deliveries, while negative values indicate early deliveries.
+
+      - name: delivered_on_time_flag
+        description: Indicates whether the order was delivered on or before the estimated delivery date.

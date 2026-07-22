@@ -1,0 +1,10 @@
+version: 2
+
+models:
+  - name: int_order_items_enriched
+    description: >
+      Intermediate model enriching order items with customer, seller and product information.
+
+  - name: int_orders_enriched
+    description: >
+      Intermediate model aggregating order-level information before building the orders fact table.

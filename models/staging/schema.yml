@@ -1,0 +1,30 @@
+version: 2
+
+models:
+  - name: stg_orders
+    description: >
+      Staging model for orders.
+
+  - name: stg_customers
+    description: >
+      Staging model for customers.
+
+  - name: stg_order_items
+    description: >
+      Staging model for order items.
+
+  - name: stg_products
+    description: >
+      Staging model for products.
+
+  - name: stg_payments
+    description: >
+      Staging model for payments.
+
+  - name: stg_sellers
+    description: >
+      Staging model for sellers.
+
+  - name: stg_product_category_translation
+    description: >
+      Staging model for translated product categories.
